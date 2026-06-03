@@ -19,6 +19,7 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6',
+
         ]);
 
         if ($validator->fails()) {
@@ -33,6 +34,8 @@ class AuthController extends Controller
             'name' => $request->name,
             'email' => strtolower($request->email),
             'password' => Hash::make($request->password),
+             'role' => 'user',
+
         ]);
 
         $token = $user->createToken('college_api_token')->plainTextToken;
