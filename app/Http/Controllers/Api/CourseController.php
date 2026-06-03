@@ -13,15 +13,45 @@ class CourseController extends Controller
 {
     use ApiResponse;
 
-    public function index()
-    {
-        $courses = Course::latest()->get();
+    // public function index()
+    // {
+    //     $courses = Course::latest()->get();
 
-        return $this->successResponse(
-            'Courses fetched successfully',
-            $courses
-        );
+    //     return $this->successResponse(
+    //         'Courses fetched successfully',
+    //         $courses
+    //     );
+    // }
+
+    public function index(Request $request)
+{
+    $limit = (int) $request->get('limit', 10);
+
+    if ($limit <= 0 || $limit > 100) {
+        $limit = 10;
     }
+
+    $query = Course::query();
+
+    if ($request->filled('search')) {
+        $search = $request->search;
+
+        $query->where(function ($q) use ($search) {
+            $q->where('course_name', 'LIKE', "%{$search}%")
+                ->orWhere('course_code', 'LIKE', "%{$search}%")
+                ->orWhere('description', 'LIKE', "%{$search}%");
+        });
+    }
+
+    $courses = $query->latest()->paginate($limit);
+
+    return $this->successResponse('Courses fetched successfully', [
+        'current_page' => $courses->currentPage(),
+        'total_records' => $courses->total(),
+        'total_pages' => $courses->lastPage(),
+        'data' => $courses->items(),
+    ]);
+}
 
     public function store(Request $request)
     {
