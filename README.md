@@ -145,5 +145,14 @@ GET    /api/enrollments
 
 DELETE /api/enrollments/{id}
 
+GET http://127.0.0.1:8000/api/courses?search=Master
+
+GET http://127.0.0.1:8000/api/courses?page=1&limit=10
+
+GET http://127.0.0.1:8000/api/enrollments?page=1&limit=10
+
+GET http://127.0.0.1:8000/api/enrollments?search=MCA
+
+
 
 
